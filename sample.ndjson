@@ -1,0 +1,5 @@
+{"type":"networkActivity","bundleID":"com.example.weather","domain":"metrics.example.net","domainOwner":"Example Metrics","domainType":1,"initiatedType":"AppInitiated","context":"","hits":14,"firstTimeStamp":"2026-12-27T07:02:11Z","timeStamp":"2026-12-30T06:58:40Z"}
+{"type":"networkActivity","bundleID":"com.example.weather","domain":"api.example.com","domainOwner":"","domainType":2,"initiatedType":"AppInitiated","context":"","hits":52,"firstTimeStamp":"2026-12-24T08:00:00Z","timeStamp":"2026-12-30T06:58:39Z"}
+{"type":"networkActivity","bundleID":"com.example.reader","domain":"news.example.org","domainOwner":"","domainType":2,"initiatedType":"NonAppInitiated","context":"news.example.org","hits":3,"firstTimeStamp":"2026-12-29T19:10:00Z","timeStamp":"2026-12-29T19:12:00Z"}
+{"type":"access","accessor":{"identifier":"com.example.weather","identifierType":"bundleID"},"category":"location","kind":"intervalBegin","identifier":"A1","timeStamp":"2026-12-30T06:58:38Z"}
+{"type":"access","accessor":{"identifier":"com.example.weather","identifierType":"bundleID"},"category":"location","kind":"intervalEnd","identifier":"A1","timeStamp":"2026-12-30T06:58:42Z"}

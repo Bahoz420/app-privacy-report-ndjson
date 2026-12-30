@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>App Privacy Report .ndjson analyzer</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #1c1c1e; background: #fff; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; }
+  th, td { text-align: left; padding: .25rem .75rem .25rem 0; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
+  summary { cursor: pointer; padding: .4rem 0; }
+  .flag { color: #b00020; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { body { color: #f2f2f7; background: #1c1c1e; } th, td { border-color: #444; } .flag { color: #ff8a80; } }
+</style>
+</head>
+<body>
+<h1>App Privacy Report .ndjson analyzer</h1>
+<p>Choose the file your iPhone saved under Settings, Privacy &amp; Security, App Privacy Report, Save App Activity.
+The file is read inside this page. This page cannot send anything: its security policy blocks every connection.</p>
+<p><label>Report file: <input type="file" id="file" accept=".ndjson,.json,.txt"></label></p>
+<div id="out" aria-live="polite"></div>
+<script src="analyze.js"></script>
+<script>
+  const out = document.getElementById("out");
+  // Text from the file only ever goes through textContent, never into HTML.
+  const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
+  document.getElementById("file").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const { apps, skipped } = analyze(await file.text());
+    out.replaceChildren(el("p", `${apps.length} apps. ${skipped ? `${skipped} lines were not readable and were skipped.` : ""}`));
+    for (const a of apps) {
+      const box = el("details");
+      const uses = Object.entries(a.access).map(([k, n]) => `${k} ${n}×`).join(", ");
+      box.append(el("summary", `${a.app}: ${a.domains.length} domains, ${a.flagged} flagged by Apple${uses ? `, used ${uses}` : ""}`));
+      if (a.domains.length) {
+        const table = el("table");
+        const head = el("tr");
+        for (const h of ["Domain", "Owner", "Contacts", "Apple's flag", "Started by"]) head.append(el("th", h));
+        table.append(head);
+        for (const d of a.domains) {
+          const row = el("tr");
+          row.append(el("td", d.domain), el("td", d.owner), el("td", d.hits), el("td", d.flagged ? "yes" : "", "flag"), el("td", d.byApp ? "the app" : "you"));
+          table.append(row);
+        }
+        box.append(table);
+      }
+      out.append(box);
+    }
+  });
+</script>
+</body>
+</html>
